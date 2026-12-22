@@ -1,4 +1,4 @@
-/* Biola IT portal: baseline design, v0.11 (prototype). Started as "Campus+ 3: overhaul".
+/* Biola IT portal: baseline design, v0.12 (prototype). Started as "Campus+ 3: overhaul".
  *
  * One standalone style sheet. Loads after TDX's own CSS. Works with portal.js and the modules in
  * modules/ (same folder), and falls back cleanly without the script. Targets TDX 12.3 Client Portal
@@ -655,9 +655,11 @@ html.bx-authored :is([id$="_divBody"], [id$="_divDescription"], .bx-content):has
 .bx-requests { display: grid; gap: 8px; }
 .bx-requests > span { display: block; }
 .bx-requests a.DetailAction { margin: 0 !important; }
-/* four or more request buttons read better as a list of choices than as a wall of buttons */
-.bx-requests-many { gap: 0; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); overflow: hidden; }
-.bx-rail-title { margin: 0 !important; padding: 14px 16px 8px; font-size: 17px !important; font-weight: 800; line-height: 1.25; }
+/* Four or more request buttons read better as a list of choices than as a wall of navy buttons. The
+   list's heading is navy, the colour of the buttons a shorter list gets, so it still reads as the
+   place to make a request. The outline is a shadow, not a border, so the heading fills the corners. */
+.bx-requests-many { gap: 0; background: #fff; border: 0; border-radius: var(--bx-r); box-shadow: 0 0 0 1px var(--bx-line), var(--bx-e1); overflow: hidden; }
+.bx-rail-title { margin: 0 !important; padding: 13px 16px; background: var(--bx-navy); color: #fff !important; font-size: 17px !important; font-weight: 800; line-height: 1.25; }
 #divSidebar .bx-requests-many span:not([id]) > a.DetailAction {
   min-height: 44px; padding: 10px 16px; background: transparent !important; border: 0; border-top: 1px solid var(--bx-line-soft);
   border-radius: 0; color: var(--bx-navy) !important; font-size: 15.5px; line-height: 1.35; white-space: normal;

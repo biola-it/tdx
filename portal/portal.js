@@ -26,7 +26,7 @@
 (function () {
   "use strict";
   if (window.buPortal) return;
-  window.buPortal = { version: "0.11" };
+  window.buPortal = { version: "0.12" };
 
   var d = document;
   var SITE_NAME = "IT Services";
