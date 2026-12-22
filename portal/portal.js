@@ -26,7 +26,7 @@
 (function () {
   "use strict";
   if (window.buPortal) return;
-  window.buPortal = { version: "0.10" };
+  window.buPortal = { version: "0.11" };
 
   var d = document;
   var SITE_NAME = "IT Services";
@@ -248,6 +248,10 @@
        when a reader opens a list: a column that is in view stays in view and scrolls inside itself. */
     function fit() {
       var kids = $$(":scope > *", side).filter(visible), fits = false;
+      // Measure with "On this page" where the page puts it. While it is staying in view it sits lower
+      // than that, which made the column look shorter than it is: widening the window part-way down
+      // an article then switched a tall column to "all of it stays". Put back before anything is drawn.
+      if (pin) pin.style.position = "static";
       if (kids.length && getComputedStyle(side).display !== "contents" && STICK === "all") fits = true;
       else if (kids.length && getComputedStyle(side).display !== "contents") {
         var first = kids[0] === pin ? pin.firstElementChild : kids[0];      // the pin starts with its own top padding
@@ -256,6 +260,7 @@
         var row2 = parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--bx-row2")) || 56;
         fits = natural <= window.innerHeight - row2 - 44;                    // the same room the CSS gives the column
       }
+      if (pin) pin.style.position = "";
       row.classList.toggle("bx-rail-fits", fits);
       hint(); lifted();
     }
@@ -338,6 +343,20 @@
     // the design's style sheet: normally a link; in the sandbox trial it is written out in the page
     var sheet = $('link[rel="stylesheet"][href*="portal.css"], link[rel="stylesheet"][data-bx-css]');
     var written = sheet ? null : $("style[data-bx-css]");
+    /* How wide an article is in this window: the page frame, less the right-hand column (304px) and
+       the gap beside it (36px). The frame grows with the window, so this is measured, not fixed. */
+    var frames = [];
+    function cardWidth() {
+      var c = $("#content > .container"); if (!c) return "";
+      var cs = getComputedStyle(c), inner = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (!(inner > 0)) return "";
+      return Math.round(window.innerWidth >= 992 ? inner - 340 : inner) + "px";
+    }
+    function size(rootEl) { var w = cardWidth(); if (w) rootEl.style.setProperty("--bx-card", w); }
+    window.addEventListener("resize", function () {
+      frames = frames.filter(function (r) { return r.ownerDocument && r.ownerDocument.defaultView; });
+      frames.forEach(size);
+    });
     function dress(editor) {
       run("editor", function () {
         if (!editor.document || editor.mode !== "wysiwyg") return;            // not in Source view
@@ -360,6 +379,7 @@
         }
         doc.body.classList.add("bx-content");
         root.classList.toggle("bx-authored", CONTENT === "authored");
+        size(root); if (frames.indexOf(root) < 0) frames.push(root);
       });
     }
     function watch(editor) {

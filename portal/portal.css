@@ -1,4 +1,4 @@
-/* Biola IT portal: baseline design, v0.10 (prototype). Started as "Campus+ 3: overhaul".
+/* Biola IT portal: baseline design, v0.11 (prototype). Started as "Campus+ 3: overhaul".
  *
  * One standalone style sheet. Loads after TDX's own CSS. Works with portal.js and the modules in
  * modules/ (same folder), and falls back cleanly without the script. Targets TDX 12.3 Client Portal
@@ -36,8 +36,12 @@
   --bx-e1: 0 1px 2px rgba(29, 39, 59, .06), 0 1px 3px rgba(29, 39, 59, .06);
   --bx-e2: 0 2px 4px rgba(29, 39, 59, .06), 0 10px 28px rgba(29, 39, 59, .12);
   --bx-font: "bx-fallback", Arial, "Helvetica Neue", Helvetica, sans-serif;   /* until Proxima Nova has arrived */
-  --bx-width: 1200px;
+  /* The page frame grows with the window: 1200px up to a window of about 1400px, then 85% of the
+     window, and no wider than 1320px (reached at about 1550px). The cap keeps a full line of article
+     text to about 120 characters. TDX's own layout runs to about 145; a fixed 1200px frame gave 95. */
+  --bx-width: clamp(1200px, 85vw, 1320px);
   --bx-gutter: 32px;
+  --bx-text: 16px; --bx-leading: 1.5;   /* article and service text */
   --bx-row1: 64px;               /* logo row */
   --bx-row2: 56px;               /* menu row (stays pinned) */
   --bx-sky-plate: url("../images/photos/sky-plate-hero.jpg");   /* the homepage banner's picture, named once */
@@ -420,7 +424,7 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
   /* portal.js adds this to a box that is scrolling on its own, so its last lines fade out as a hint */
   .bx-more-below { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
   .row.bx-solo:has(> #divMainContent) > .col-md-4 { display: none; }
-  .row.bx-solo > #divMainContent { max-width: 860px; }
+  .row.bx-solo > #divMainContent { max-width: max(860px, calc(var(--bx-width) - 404px)); }
 
   /* the small action buttons: side by side, as many as fit on a line */
   .row:has(> #divMainContent) > .col-md-4 > :is(.DetailAction, [id*="UpdatePanel"]:has(> .DetailAction), span[id]:has(> .DetailAction)) { flex: 1 1 auto; width: auto; }
@@ -450,32 +454,33 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
 /* --- 9a. The article or service text: the design's own defaults. These set what TDX leaves unset;
    nothing here overrides a style an author typed into an article. --- */
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) {
-  margin-top: 0 !important; padding: 36px 44px 32px; max-width: none; background: #fff; border: 1px solid var(--bx-line);
-  border-radius: var(--bx-r); box-shadow: var(--bx-e1); font-size: 17px; line-height: 1.65; overflow-wrap: break-word;
+  margin-top: 0 !important; padding: 30px 40px 28px; max-width: none; background: #fff; border: 1px solid var(--bx-line);
+  border-radius: var(--bx-r); box-shadow: var(--bx-e1); font-size: var(--bx-text); line-height: var(--bx-leading); overflow-wrap: break-word;
 }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) > :first-child { margin-top: 16px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) > :first-child { margin-top: 12px; }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, li) { color: var(--bx-ink); }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h2 { margin: 0 0 12px; padding: 0; border: 0; font-size: 24px; line-height: 1.25; font-weight: 800; }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h3 { margin: 28px 0 8px; font-size: 19px; line-height: 1.3; font-weight: 700; }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h4 { margin: 22px 0 6px; font-size: 17px; font-weight: 700; }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h5 { font-size: 16px; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h2 { margin: 0 0 10px; padding: 0; border: 0; font-size: 22px; line-height: 1.25; font-weight: 800; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h3 { margin: 22px 0 6px; font-size: 18px; line-height: 1.3; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h4 { margin: 18px 0 4px; font-size: 16px; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h5 { font-size: 15px; font-weight: 700; }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(h2, h3, h4):first-child { margin-top: 0; }
 /* A second-level heading that follows other text starts a new section: room and a line above it.
    This is what makes clean HTML (plain headings, no hand-made boxes) look the same as a tidied article. */
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, div, section, table, blockquote, pre, h2, h3, h4):not(:empty) ~ h2 { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--bx-line); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, div, section, table, blockquote, pre, h2, h3, h4):not(:empty) ~ h2 { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--bx-line); }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) hr + h2 { margin-top: 0; padding-top: 0; border-top: 0; }   /* the author already drew the line */
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(ol, ul) { margin: 8px 0 14px; padding-left: 26px; }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li { margin-bottom: 8px; }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li > :is(ol, ul) { margin-top: 8px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(ol, ul) { margin: 6px 0 12px; padding-left: 26px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li { margin-bottom: 5px; }
+/* a list inside a list item: no room of its own below it, so steps nested several levels deep don't pile up gaps */
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li > :is(ol, ul) { margin: 5px 0 0; }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) ol > li::marker { font-weight: 700; color: var(--bx-navy); }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) a { font-weight: 600; text-decoration: underline; }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) img { max-width: 100%; height: auto !important; }   /* a picture wider than the page shrinks in proportion */
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) hr { margin: 24px 0; border: 0; border-top: 1px solid var(--bx-line-strong); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) hr { margin: 20px 0; border: 0; border-top: 1px solid var(--bx-line-strong); }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(code, kbd, tt) {
   padding: 1px 6px; background: var(--bx-sky-50); border: 1px solid var(--bx-line); border-radius: 5px; box-shadow: none;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; color: var(--bx-navy);
 }
-:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert { margin: 16px 0; padding: 14px 18px; border: 0; border-left: 4px solid; border-radius: var(--bx-r-sm); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert { margin: 14px 0; padding: 12px 16px; border: 0; border-left: 4px solid; border-radius: var(--bx-r-sm); }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-info { background: var(--bx-sky-50); border-color: var(--bx-focus); color: var(--bx-navy); }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-warning { background: #fff7e0; border-color: #b07d00; color: #4a3800; }
 :is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-danger { background: #fdecee; border-color: var(--bx-red-line); color: #5c0710; }
@@ -493,12 +498,12 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
 /* grey boxes around sections: flattened into plain sections with a line between them. Matched at any
    depth, because one live article wraps its whole text in an extra <div>. */
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i][style*="border" i]:not(td *) {
-  padding: 24px 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 20px 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
 }
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i][style*="border" i]:not(td *):is(:first-child, p:empty:first-child + div) { padding-top: 0 !important; }   /* the first thing in the article: the sheet's own top room is enough */
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, div, section, table, blockquote, pre, h2, h3, h4):not(:empty) ~ div[style*="background-color" i][style*="border" i]:not(td *) { border-top: 1px solid var(--bx-line) !important; }
 /* ...and, when the text right before it has no box of its own (a section someone has cleaned up), the same room above the line */
-:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, section, table, blockquote, pre, h2, h3, h4):not(:empty) + div[style*="background-color" i][style*="border" i]:not(td *) { margin-top: 36px; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, section, table, blockquote, pre, h2, h3, h4):not(:empty) + div[style*="background-color" i][style*="border" i]:not(td *) { margin-top: 30px; }
 /* the blank line authors put between two of those boxes. Only a <div> that sits right between two
    boxes and holds no more than a blank link or line break: a plain <div> with real text is never hidden. */
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i] + div:not([class]):not([style]):not(:has(> :not(a, br))):has(+ div[style*="background-color" i]) { height: 0; overflow: hidden; }
@@ -509,7 +514,7 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) p[style*="margin-left" i] { margin-left: 0 !important; }
 /* pictures: each on its own line with a thin frame */
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) img {
-  display: block; margin: 14px 0; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); box-shadow: var(--bx-e1);
+  display: block; margin: 12px 0; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); box-shadow: var(--bx-e1);
 }
 /* fonts chosen by hand go back to the page's font, except typewriter fonts, which authors use for
    things to type: those keep their meaning and get the look of code */
@@ -524,9 +529,9 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
 /* tables: heavy borders become rows with dividers */
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) table {
   max-width: 100%; margin: 16px 0; border-collapse: separate !important; border-spacing: 0; overflow: hidden;
-  background: #fff; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); font-size: 16px; line-height: 1.5;
+  background: #fff; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); font-size: 15px; line-height: 1.45;
 }
-:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, td) { padding: 12px 14px !important; border: 0 !important; border-top: 1px solid var(--bx-line-soft) !important; vertical-align: top; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, td) { padding: 9px 12px !important; border: 0 !important; border-top: 1px solid var(--bx-line-soft) !important; vertical-align: top; }
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) table > :first-child > tr:first-child > :is(th, td) { border-top: 0 !important; }
 :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, thead td) { background: var(--bx-sky-50); color: var(--bx-navy); font-weight: 700; text-align: left; }
 /* column headings never break in the middle of a word ("Employ-ee"); the column grows to fit the word instead */
@@ -553,9 +558,9 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
    places. Nothing here is saved with the article. --- */
 html:has(> body.bx-content) { background: var(--bx-page); }
 body.bx-content.cke_editable {
-  min-width: 0; max-width: 796px; min-height: 100%; margin: 0 !important; background: #fff !important;
+  min-width: 0; max-width: var(--bx-card, 796px); min-height: 100%; margin: 0 !important; background: #fff !important;   /* portal.js sets --bx-card to the article's width in this window */
   border: 0; border-left: 1px solid transparent; border-right: 1px solid var(--bx-line); border-radius: 0; box-shadow: none;
-  font-size: 17px; line-height: 1.65; color: var(--bx-ink);   /* TDX's editor style sheet sets these on the body too */
+  font-size: var(--bx-text); line-height: var(--bx-leading); color: var(--bx-ink);   /* TDX's editor style sheet sets these on the body too */
 }
 body.bx-content .accordion-target { display: block; }   /* always open while editing */
 body.bx-content :is(ol, ul, dl) { padding-right: 0; }   /* the editor pads lists on both sides; the published page only on the left */
