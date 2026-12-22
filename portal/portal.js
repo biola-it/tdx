@@ -14,9 +14,9 @@
  *  3. Menu: adds My Tickets and Biola IT Status where biola-scripts.js misses them (the search page).
  *  4. Page title band: breadcrumb, title, description and tags in one band across the top of the page.
  *  5. Articles and services: the right-hand column. Groups a service's request buttons, shortens long
- *     lists to five rows with a "Show all" button, gives articles an "On this page" list built from
+ *     lists to five rows with a "Show all" button, gives articles an "On this page" card built from
  *     their headings, and decides what stays in view while the page scrolls: all of the column if it
- *     fits in the window; otherwise nothing, except "On this page" on an article. Related Articles,
+ *     fits in the window; otherwise nothing, except "On this page" on an article (STICK). Related Articles,
  *     Related Services and Attachments stay in the column (RELATED = "side") or move below the
  *     article (RELATED = "below").
  *  6. Accordions: makes TDX's accordion headings reachable and usable from the keyboard.
@@ -26,7 +26,7 @@
 (function () {
   "use strict";
   if (window.buPortal) return;
-  window.buPortal = { version: "0.9" };
+  window.buPortal = { version: "0.10" };
 
   var d = document;
   var SITE_NAME = "IT Services";
@@ -39,6 +39,13 @@
      "tidy"     = replace it with the design's (portal.css, section 9b). No article needs editing.
      "authored" = leave it exactly as written. The mockup viewer can override this to compare the two. */
   var CONTENT = (window.buPortalOptions && window.buPortalOptions.content) || "tidy";
+  /* What stays in view on an article whose right-hand column is taller than the window. (A column that
+     fits always stays in view, whole.)
+     "toc"     = "On this page" stays and the rest of the column scrolls away under it
+     "nothing" = nothing stays: the column scrolls with the page, as it does on a service
+     "all"     = the whole column stays and scrolls inside itself
+     The mockup viewer can override this to compare the three. */
+  var STICK = (window.buPortalOptions && window.buPortalOptions.stick) || "toc";
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -163,6 +170,7 @@
     var row = main.parentNode, side = $(":scope > .col-md-4", row);
     if (!side) return;
     var panels = "[id$='_divKB'], [id$='_divRelatedServicesAndOfferings'], #divAttachments";
+    if (STICK === "nothing") row.classList.add("bx-stick-nothing");
 
     if (RELATED === "below" && articleBody) {
       var after = el("section", "bx-after"); after.setAttribute("aria-label", "Related help");
@@ -240,7 +248,8 @@
        when a reader opens a list: a column that is in view stays in view and scrolls inside itself. */
     function fit() {
       var kids = $$(":scope > *", side).filter(visible), fits = false;
-      if (kids.length && getComputedStyle(side).display !== "contents") {
+      if (kids.length && getComputedStyle(side).display !== "contents" && STICK === "all") fits = true;
+      else if (kids.length && getComputedStyle(side).display !== "contents") {
         var first = kids[0] === pin ? pin.firstElementChild : kids[0];      // the pin starts with its own top padding
         var natural = kids[kids.length - 1].getBoundingClientRect().bottom - first.getBoundingClientRect().top;
         if (pin) natural += pin.scrollHeight - pin.clientHeight;
@@ -248,7 +257,16 @@
         fits = natural <= window.innerHeight - row2 - 44;                    // the same room the CSS gives the column
       }
       row.classList.toggle("bx-rail-fits", fits);
-      hint();
+      hint(); lifted();
+    }
+    /* Is the rest of the column sliding under "On this page" right now? Then the card is drawn lifted
+       off the page (.bx-stuck). Left where the page put it, the next box starts 4px below .bx-pin. */
+    function lifted() {
+      if (!pin) return;
+      var next = pin.nextElementSibling, on = false;
+      while (next && !visible(next)) next = next.nextElementSibling;
+      if (next && getComputedStyle(pin).position === "sticky") on = next.getBoundingClientRect().top < pin.getBoundingClientRect().bottom + 2;
+      pin.classList.toggle("bx-stuck", on);
     }
     scrollers().forEach(function (b) { b.addEventListener("scroll", hint, { passive: true }); });
 
@@ -273,7 +291,9 @@
       });
     }
     if (hasToc) {
-      window.addEventListener("scroll", function () { if (!queued) { queued = true; window.requestAnimationFrame(mark); } }, { passive: true });
+      window.addEventListener("scroll", function () {
+        if (!queued) { queued = true; window.requestAnimationFrame(function () { mark(); lifted(); }); }
+      }, { passive: true });
       mark();
     }
 

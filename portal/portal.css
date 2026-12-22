@@ -1,4 +1,4 @@
-/* Biola IT portal: baseline design, v0.9 (prototype). Started as "Campus+ 3: overhaul".
+/* Biola IT portal: baseline design, v0.10 (prototype). Started as "Campus+ 3: overhaul".
  *
  * One standalone style sheet. Loads after TDX's own CSS. Works with portal.js and the modules in
  * modules/ (same folder), and falls back cleanly without the script. Targets TDX 12.3 Client Portal
@@ -80,6 +80,10 @@ a.sr-only-focusable:focus {
 }
 /* clutter TDX adds that we don't want */
 a.print-article, .js-module-refresh-button, #navShim { display: none !important; }
+/* Subscribe, Share and Add to Favorites on articles and services: not needed (decided 22 Dec 2026).
+   Signed-in people are the ones who get them. The wrappers go too, so they leave no gap behind. */
+#btnSubscribe, #lnkShareArticle, #btnAddToFavorites,
+[id*="UpdatePanel"]:has(> #btnSubscribe), [id*="UpdatePanel"]:has(> #btnAddToFavorites) { display: none !important; }
 nav.tdbar-sub:has(.js-submenu > li:only-child) { display: none !important; }
 
 /* ===== 3. Page frame: one width, one set of side margins ===== */
@@ -383,7 +387,12 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
      - The column fits in the window: all of it stays in view.
      - It doesn't fit: it scrolls with the page. On an article, .bx-pin ("On this page") still stays
        in view and the rest slides under it. A service has no .bx-pin, so nothing of its column stays.
-     - No script: nothing is pinned and there is no "On this page". */
+       "On this page" is a card in the title band's colour, so that it reads as a thing of its own
+       while it stays and the white cards pass under it.
+     - No script: nothing is pinned and there is no "On this page".
+     portal.js has two other answers for the mockup viewer to compare (STICK): .bx-stick-nothing
+     (a column that doesn't fit keeps nothing in view) and "all" (the column always stays, and
+     scrolls inside itself when it is taller than the window). */
   .row:has(> #divMainContent) > .col-md-4 {
     flex: 0 0 308px; width: 308px; float: none; align-self: stretch; padding: 4px; margin: -4px -4px 0 0;
     display: flex; flex-flow: row wrap; align-content: flex-start; gap: 12px 8px;
@@ -398,11 +407,15 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
      layout (12px of it is the column's own gap). */
   .row:has(> #divMainContent) > .col-md-4 > .bx-pin {
     position: sticky; top: var(--bx-row2); z-index: 2; max-height: calc(100vh - var(--bx-row2) - 16px); overflow-y: auto;
-    margin-top: -12px !important; padding-top: 24px;
-    background: var(--bx-page); box-shadow: 0 0 0 4px var(--bx-page), 0 8px 8px -4px var(--bx-page);
+    margin-top: -12px !important; margin-bottom: -8px !important; padding: 24px 0 8px;
+    background: var(--bx-page); box-shadow: 0 0 0 4px var(--bx-page);
   }
   .row:has(> #divMainContent) > .col-md-4 > .bx-pin:first-child { margin-top: -24px !important; }
-  .row.bx-rail-fits:has(> #divMainContent) > .col-md-4 > .bx-pin { position: static; max-height: none; overflow: visible; background: transparent; box-shadow: none; }
+  /* While the rest of the column is sliding under it (portal.js sets .bx-stuck): the page colour under
+     the card fades out, so what slides under it fades too, and the card is lifted (see .bx-toc). */
+  .row:has(> #divMainContent) > .col-md-4 > .bx-pin.bx-stuck { box-shadow: 0 0 0 4px var(--bx-page), 0 14px 10px -6px var(--bx-page); }
+  .row.bx-rail-fits:has(> #divMainContent) > .col-md-4 > .bx-pin,
+  .row.bx-stick-nothing:has(> #divMainContent) > .col-md-4 > .bx-pin { position: static; max-height: none; overflow: visible; background: transparent; box-shadow: none; }
   .bx-pin :focus-visible { outline-offset: -3px; }   /* inside, so the scrolling box doesn't cut it off */
   /* portal.js adds this to a box that is scrolling on its own, so its last lines fade out as a hint */
   .bx-more-below { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
@@ -432,6 +445,7 @@ a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(-
   .row:has(> #divMainContent) > .col-md-4 #divAttachments .js-attachments-body[data-attachments-count="0"]:not(:has(> :not(.alert))) { display: none; }
   .row:has(> #divMainContent) > .col-md-4 #divAttachments .panel-heading:has(+ .js-attachments-body[data-attachments-count="0"]) { padding-bottom: 12px; }
 }
+#content .clearfix:has(> .js-open-monitor) { margin-bottom: 4px; }   /* staff's "people viewing this" icon: not right on top of the card */
 #divMainContent > h1 { margin-bottom: 4px; }    /* no script: the title stays above the article */
 /* --- 9a. The article or service text: the design's own defaults. These set what TDX leaves unset;
    nothing here overrides a style an author typed into an article. --- */
@@ -664,16 +678,25 @@ html.bx-authored :is([id$="_divBody"], [id$="_divDescription"], .bx-content):has
 #divDetails .label-success { background: #e3f3e8; color: #1e5631; }
 #divDetails a { font-weight: 600; }
 
-/* "On this page" (portal.js) */
-.bx-toc { margin: 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--bx-line); }
-.bx-toc-title { margin: 0 0 8px !important; font-size: 13px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted) !important; }
-.bx-toc ol { margin: 0; padding: 0; list-style: none; }
-.bx-toc a { position: relative; display: block; padding: 6px 0; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--bx-muted) !important; text-decoration: none !important; }
+/* "On this page" (portal.js). A card in Sky Blue, the title band's colour: it belongs with the page's
+   title, and it is plainly a thing of its own when it stays in view and the white cards below it
+   scroll away under it. */
+.bx-toc {
+  margin: 0; padding: 14px 16px 12px; background: var(--bx-sky-100); border: 1px solid var(--bx-sky-300);
+  border-radius: var(--bx-r); box-shadow: var(--bx-e1); transition: box-shadow .15s, border-color .15s;
+}
+.bx-toc-title { margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; font-size: 13px !important; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-navy) !important; }
+.bx-toc ol { margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--bx-sky-300); }
+.bx-toc a { position: relative; display: block; padding: 5px 0 5px 14px; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--bx-muted) !important; text-decoration: none !important; }
 .bx-toc a:hover { color: var(--bx-navy) !important; text-decoration: underline !important; }
 .bx-toc a[aria-current="true"] { color: var(--bx-navy) !important; font-weight: 700; }
-.bx-toc a[aria-current="true"]::before { content: ""; position: absolute; left: -20px; top: 4px; bottom: 4px; width: 2px; background: var(--bx-navy); }
-.bx-toc-sub a { padding-left: 14px; font-size: 14.5px; font-weight: 500; }
+.bx-toc a[aria-current="true"]::before { content: ""; position: absolute; left: -2px; top: 3px; bottom: 3px; width: 3px; border-radius: 0 2px 2px 0; background: var(--bx-navy); }
+.bx-toc-sub a { padding-left: 26px; font-size: 14.5px; font-weight: 500; }
 .bx-toc-sub a[aria-current="true"] { font-weight: 700; }
+/* lifted off the page while it is the one thing staying in view. The shadow is kept short so that it
+   fits inside .bx-pin, which clips it. */
+.bx-pin.bx-stuck .bx-toc { border-color: #a5c8e2; box-shadow: 0 3px 8px -3px rgba(29, 39, 59, .34); }
+@media (prefers-reduced-motion: reduce) { .bx-toc { transition: none; } }
 
 /* related articles, related services and attachments. .bx-after is where portal.js puts them when it
    is set to show them below the article instead of in the right-hand column. */
@@ -731,7 +754,7 @@ footer .master-footer a.bx-btn-ghost:hover { background: rgba(255, 255, 255, .12
   .row:has(> #divMainContent) > .col-md-4 { display: contents; }
   .row:has(> #divMainContent) > .col-md-4 > * { margin-bottom: 12px; }
   .bx-pin, .bx-requests:not(.bx-requests-many) { order: -1; margin: 0 0 20px !important; }
-  .bx-toc { padding: 16px 20px; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); }
+  .bx-toc { padding: 16px 18px 14px; }
   #divMainContent { margin-bottom: 24px; }
 }
 @media (max-width: 767px) {
