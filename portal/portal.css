@@ -1,4 +1,4 @@
-/* Biola IT portal: baseline design, v0.8 (prototype). Started as "Campus+ 3: overhaul".
+/* Biola IT portal: baseline design, v0.9 (prototype). Started as "Campus+ 3: overhaul".
  *
  * One standalone style sheet. Loads after TDX's own CSS. Works with portal.js and the modules in
  * modules/ (same folder), and falls back cleanly without the script. Targets TDX 12.3 Client Portal
@@ -12,8 +12,8 @@
  * panels, buttons, forms · 8 category and list pages · 9 articles and services · 10 search results ·
  * 11 footer · 12 phones · 13 print and preferences
  *
- * Loading: this file belongs in TDX's Client HTML Header as a <link> (see header.html), so the page
- * waits for it and is never seen in TDX's own colours first. Proxima Nova is loaded by portal.js.
+ * Loading: portal.js brings this file in (TDX's header box removes <link> tags) and writes the link
+ * into the page so the browser waits for it. Proxima Nova is loaded by portal.js too.
  */
 
 /* ===== 1. Tokens ===== */

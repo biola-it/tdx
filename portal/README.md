@@ -12,24 +12,20 @@ A new design for the IT Client Portal, on trial in the TDX **sandbox**.
 
 ## How the sandbox loads them
 
-In sandbox TDAdmin > IT Client Portal > Site Settings > Client HTML Header:
+TDX keeps only allowed `<script>` tags in its header box (it removes style-sheet links), so the design arrives as one script, and `portal.js` brings in `portal.css` from this folder itself.
+
+Two things switch it on, both in sandbox TDAdmin:
+
+1. Organization Settings > HTML Content Allowlists > Script Sources: an entry for `https://biola-it.github.io/tdx/portal/portal.js`
+2. IT Client Portal > Site Settings > Client HTML Header: one line added after the `biola-scripts.js` line that is already there:
 
 ```html
-<link rel="preconnect" href="https://use.typekit.net" crossorigin>
-<link rel="stylesheet" href="https://biola-it.github.io/tdx/portal/portal.css">
-<script src="https://biola-it.github.io/tdx/biola-scripts.js"></script>
 <script src="https://biola-it.github.io/tdx/portal/portal.js"></script>
 ```
 
-The third line is the one that was already there.
-
 ## To switch it off
 
-Put the header back to that one line:
-
-```html
-<script src="https://biola-it.github.io/tdx/biola-scripts.js"></script>
-```
+Delete that one line from the header.
 
 ## Changing these files
 

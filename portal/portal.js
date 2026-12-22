@@ -1,13 +1,14 @@
 /* Biola IT portal: page enhancements for the baseline design (baseline/portal.css).
- * Loaded by a plain <script> tag in TDX's Client HTML Header (see header.html), from the same host as
- * biola-scripts.js, so it's already on TDX's Script Sources allowlist. It also works if it is added
- * later by another script, but then the page can be seen changing (see loadtest/README.md).
+ * Loaded by a plain <script> tag in TDX's Client HTML Header, after biola-scripts.js. Its exact address
+ * has to be on TDX's Script Sources allowlist, or TDX removes the tag. It brings in portal.css itself.
+ * It also works if it is added later by another script, but then the page can be seen changing.
  * Plain JavaScript, no jQuery. Every step is optional: if one fails, the page still works and the CSS
  * has a fallback look. It only adds elements or moves static ones; it never changes TDX's forms.
  *
  * What it does:
- *  0. Before the page is drawn: holds back the menu row and the page body until steps 1 to 6 are done
- *     (2.5 seconds at most), so nothing is seen moving, and loads Proxima Nova without blank text.
+ *  0. Before the page is drawn: brings in the style sheet so that the page waits for it, holds back the
+ *     menu row and the page body until steps 1 to 6 are done (2.5 seconds at most) so nothing is seen
+ *     moving, and loads Proxima Nova without blank text.
  *  1. Brand: puts the site name next to the logo, and shows the logo on phones (TDX shows text only).
  *  2. Header: turns the Get help button into a real link (today it is a link wrapped in a button).
  *  3. Menu: adds My Tickets and Biola IT Status where biola-scripts.js misses them (the search page).
@@ -25,7 +26,7 @@
 (function () {
   "use strict";
   if (window.buPortal) return;
-  window.buPortal = { version: "0.8" };
+  window.buPortal = { version: "0.9" };
 
   var d = document;
   var SITE_NAME = "IT Services";
@@ -50,6 +51,19 @@
   var html = d.documentElement, me = d.currentScript;
   if (CONTENT === "authored") html.classList.add("bx-authored");
   var early = d.readyState === "loading" && !!me && !me.async && !me.defer;
+
+  /* The style sheet. TDX's header box keeps nothing but <script> tags from allowed addresses (it
+     removes <link> and <style>), so the style sheet can't be linked there. This script brings it in
+     instead, from the folder this script itself came from. While the page is still being read, the
+     link is written straight into the page, which makes the browser wait for the style sheet before
+     drawing anything below it, so the page is never seen in TDX's own look first. */
+  function styleSheet() {
+    if ($('link[rel="stylesheet"][href*="portal.css"], [data-bx-css]') || !me || !/portal\.js/.test(me.src || "")) return;
+    var href = me.src.replace(/portal\.js/, "portal.css");
+    if (early) d.write('<link rel="stylesheet" href="' + href + '">');
+    else { var l = d.createElement("link"); l.rel = "stylesheet"; l.href = href; d.head.appendChild(l); }
+  }
+  run("styleSheet", styleSheet);
   function show() { html.classList.remove("bx-wait"); }
   if (early) { html.classList.add("bx-wait"); setTimeout(show, 2500); }   // CSS hides the menu row and page body while this is set
 
