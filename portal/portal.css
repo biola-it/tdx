@@ -1,0 +1,794 @@
+/* Biola IT portal: baseline design, v0.8 (prototype). Started as "Campus+ 3: overhaul".
+ *
+ * One standalone style sheet. Loads after TDX's own CSS. Works with portal.js and the modules in
+ * modules/ (same folder), and falls back cleanly without the script. Targets TDX 12.3 Client Portal
+ * markup, both page templates (most pages, and Search).
+ *
+ * Look: Campus+ (white header, sky plate, Sky Blue bands, navy links, near-black text, Proxima Nova,
+ * 12px corners, soft shadows). Red is an accent only: the Get help button, the line under the current
+ * menu item, and a thin line above the footer.
+ *
+ * Contents: 1 tokens · 2 base · 3 page frame · 4 header · 5 page title band · 6 homepage · 7 cards,
+ * panels, buttons, forms · 8 category and list pages · 9 articles and services · 10 search results ·
+ * 11 footer · 12 phones · 13 print and preferences
+ *
+ * Loading: this file belongs in TDX's Client HTML Header as a <link> (see header.html), so the page
+ * waits for it and is never seen in TDX's own colours first. Proxima Nova is loaded by portal.js.
+ */
+
+/* ===== 1. Tokens ===== */
+:root {
+  --bx-navy: #1d273b;            /* Grad Blue: headings, links, primary buttons, footer */
+  --bx-ink: #221f1f;             /* body text (15.9:1 on white) */
+  --bx-muted: #4b5563;           /* secondary text (7.6:1 on white, 6.4:1 on the Sky Blue band) */
+  --bx-line: #dfe6ee;
+  --bx-line-soft: #edf1f5;
+  --bx-line-strong: #c3ceda;
+  --bx-page: #f4f8fb;
+  --bx-sky-50: #eef5fb;
+  --bx-sky-100: #e2eff8;         /* Sky Blue */
+  --bx-sky-300: #bdd9ec;
+  --bx-red: #a30d1b;             /* the one red button (7.9:1 with white text) */
+  --bx-red-hover: #820a15;
+  --bx-red-line: #cc1122;        /* Biola Red, thin lines only */
+  --bx-focus: #1d5fa0;
+  --bx-r-sm: 8px; --bx-r: 12px; --bx-pill: 999px;
+  --bx-e1: 0 1px 2px rgba(29, 39, 59, .06), 0 1px 3px rgba(29, 39, 59, .06);
+  --bx-e2: 0 2px 4px rgba(29, 39, 59, .06), 0 10px 28px rgba(29, 39, 59, .12);
+  --bx-font: "bx-fallback", Arial, "Helvetica Neue", Helvetica, sans-serif;   /* until Proxima Nova has arrived */
+  --bx-width: 1200px;
+  --bx-gutter: 32px;
+  --bx-row1: 64px;               /* logo row */
+  --bx-row2: 56px;               /* menu row (stays pinned) */
+  --bx-sky-plate: url("../images/photos/sky-plate-hero.jpg");   /* the homepage banner's picture, named once */
+  /* TDX 12's own variables, so its components follow */
+  --tdx-font-family: var(--bx-font); --tdx-body-color: var(--bx-ink);
+  --tdx-brand-link-color: var(--bx-navy); --tdx-brand-link-hover-color: #0f1624;
+  --tdx-focus-outline-color: var(--bx-focus); --tdx-input-border-color-focus: var(--bx-navy);
+  --tdx-border-radius: var(--bx-r-sm);
+}
+@media (max-width: 767px) { :root { --bx-gutter: 16px; } }
+/* portal.js sets .bx-fonts once Proxima Nova's files are in the browser */
+html.bx-fonts { --bx-font: "proxima-nova", "bx-fallback", Arial, "Helvetica Neue", Helvetica, sans-serif; }
+/* The stand-in until then: Arial, resized per weight so lines break in the same places as Proxima Nova
+   and the text doesn't jump when the font switches. The sizes are Proxima Nova's width as a share of
+   Arial's, measured on a paragraph of article text (22 Dec 2026). */
+@font-face { font-family: "bx-fallback"; font-weight: 100 500; src: local("Arial"), local("ArialMT"); size-adjust: 98.2%; }
+@font-face { font-family: "bx-fallback"; font-weight: 501 649; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 93.6%; }
+@font-face { font-family: "bx-fallback"; font-weight: 650 749; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 95.1%; }
+@font-face { font-family: "bx-fallback"; font-weight: 750 900; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 96.7%; }
+@font-face { font-family: "bx-fallback"; font-style: italic; font-weight: 100 500; src: local("Arial Italic"), local("Arial-ItalicMT"); size-adjust: 98.2%; }
+/* portal.js sets .bx-wait while it rearranges the page, and removes it when done (2.5 seconds at most) */
+html.bx-wait #navContainer, html.bx-wait #content, html.bx-wait footer { visibility: hidden; }
+
+/* ===== 2. Base ===== */
+html { scroll-padding-top: calc(var(--bx-row2) + 24px); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bx-page) !important; color: var(--bx-ink); min-width: 320px;
+  font-family: var(--bx-font) !important; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea, .form-control, .btn { font-family: var(--bx-font) !important; }
+main, #content { background: transparent; }
+#content { overflow-x: clip; }
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5 { font-family: var(--bx-font) !important; color: var(--bx-navy) !important; letter-spacing: -.01em; text-wrap: balance; }
+a, .btn-link { color: var(--bx-navy) !important; text-decoration-color: rgba(29, 39, 59, .4); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover, .btn-link:hover { color: #0f1624 !important; text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--bx-focus) !important; outline-offset: 2px; }
+a.sr-only-focusable:focus {
+  position: fixed !important; top: 8px; left: 8px; z-index: 1000; width: auto; height: auto; clip: auto; margin: 0;
+  padding: 10px 16px; background: #fff; font-weight: 700; border-radius: var(--bx-r-sm); box-shadow: var(--bx-e2);
+}
+/* clutter TDX adds that we don't want */
+a.print-article, .js-module-refresh-button, #navShim { display: none !important; }
+nav.tdbar-sub:has(.js-submenu > li:only-child) { display: none !important; }
+
+/* ===== 3. Page frame: one width, one set of side margins ===== */
+#divMstrHeader .container, #content > .container, .tdbar-sub > .container {
+  width: 100% !important; max-width: var(--bx-width) !important;
+  padding-left: var(--bx-gutter) !important; padding-right: var(--bx-gutter) !important;
+  margin-left: auto !important; margin-right: auto !important;
+}
+#content > .container { margin-top: 0 !important; padding-top: 28px; padding-bottom: 64px; }
+#content > .container:has(> .bx-pagehead), #content > .container:has(.bx-hero) { padding-top: 0; }
+.body-content > .gutter { margin: 0 !important; }
+
+/* ===== 4. Header ===== */
+header:has(> #divMstrHeader) { position: sticky !important; top: 0; z-index: 100; background: #fff; box-shadow: 0 1px 0 var(--bx-line), 0 2px 8px rgba(29, 39, 59, .04); }
+#divMstrHeader { position: static !important; background: #fff !important; border: 0; box-shadow: none; }
+
+/* row 1: logo and site name on the left; search and Sign In on the right */
+#divMstrHeader .logo-header.container { display: flex; align-items: center; gap: 20px; height: var(--bx-row1); padding-top: 0 !important; padding-bottom: 0 !important; }
+#divMstrHeader .logo-header::before, #divMstrHeader .logo-header::after { display: none; }
+#divLogo { float: none !important; flex: none; display: flex; align-items: center; gap: 14px; margin: 0; padding: 0; }
+#divLogo a { display: flex; align-items: center; text-decoration: none !important; }
+#divLogo img { height: 38px !important; width: auto !important; max-width: none !important; max-height: none !important; }
+.bx-site { padding-left: 14px; border-left: 1px solid var(--bx-line-strong); font-size: 17px; font-weight: 700; line-height: 28px; white-space: nowrap; }
+#divMstrHeader .master-header-right { float: none !important; margin-left: auto; padding: 0 !important; display: flex; align-items: center; gap: 18px; }
+#divMstrHeader .master-header-right > div { float: none !important; margin: 0 !important; }
+.master-header-right a[href*="Login"], .settings-button {
+  border: 0; background: transparent; padding: 8px 2px; margin: 0 !important; font-weight: 700; font-size: 15px;
+  text-decoration: none !important; white-space: nowrap; color: var(--bx-navy) !important;
+}
+.master-header-right a[href*="Login"]:hover { text-decoration: underline !important; }
+
+/* search fields (header, homepage, search page): one pill, laid out with flex instead of TDX's table */
+.site-search { display: flex !important; align-items: center; }
+.site-search > .input-group-btn { display: block; width: auto; flex: none; position: relative; }
+.site-search > .form-control {
+  flex: 1 1 auto; min-width: 0; width: auto !important; float: none; height: 100%; padding: 0 8px; font-size: 15px; color: var(--bx-ink);
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+.site-search > .form-control:focus-visible { outline: 0 !important; }
+.site-search .btn { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--bx-muted); height: 32px; padding: 0 10px; margin: 0 !important; }
+#divMstrHeader .site-search .btn, #content .site-search .btn { border-radius: var(--bx-pill) !important; }   /* TDX squares these off; the id outranks it */
+.site-search .btn [class*="fa-"] { color: inherit !important; }
+.topLevelSearch { display: block !important; width: auto !important; }
+.topLevelSearch .site-search {
+  width: 300px !important; max-width: 30vw !important; height: 40px; padding: 0 4px;
+  background: var(--bx-page); border: 1px solid var(--bx-line-strong); border-radius: var(--bx-pill);
+}
+.site-search:focus-within { border-color: var(--bx-navy) !important; background: #fff !important; box-shadow: 0 0 0 3px rgba(29, 39, 59, .14) !important; }
+body:has(.bx-hero) .topLevelSearch { display: none !important; }   /* the homepage banner has the big search */
+
+/* Get help, in the menu row so it stays in reach when the menu is pinned. portal.js swaps
+   biola-scripts.js's button-wrapped link for a plain link (.bx-help); both are styled the same. */
+.bx-help, #bu-get-help .btn a {
+  display: block; padding: 9px 18px; border-radius: var(--bx-pill); background: var(--bx-red);
+  color: #fff !important; font-size: 15px; font-weight: 700; line-height: 20px; text-decoration: none !important; white-space: nowrap;
+}
+.bx-help:hover, #bu-get-help .btn a:hover { background: var(--bx-red-hover); color: #fff !important; }
+#bu-get-help { float: none !important; height: auto !important; padding: 0 !important; display: block !important; }
+#bu-get-help .btn { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none; border-radius: var(--bx-pill) !important; }
+
+/* row 2: the menu (same rules for both TDX templates) */
+#divMstrHeader .navbar.themed.tdbar { background: #fff !important; border: 0 !important; border-top: 1px solid var(--bx-line) !important; border-radius: 0; min-height: 0; margin: 0; position: static; box-shadow: none; }
+.navbar.themed.tdbar .themed.tdbar-button-anchored,
+.navbar.themed.tdbar .themed.tdbar-button-anchored a,
+.navbar.themed.tdbar .themed.tdbar-button-anchored:hover,
+.navbar.themed.tdbar .themed.tdbar-button-anchored a:hover,
+.navbar.themed.tdbar .themed.tdbar-button-anchored.active a,
+.navbar.themed.tdbar .themed.tdbar-button-anchored.active a:hover { background-color: transparent !important; color: var(--bx-ink) !important; }
+
+@media (min-width: 768px) {
+  header:has(> #divMstrHeader) { top: calc(-1px - var(--bx-row1)); }   /* only the menu row stays pinned */
+  #navContainer { display: flex; align-items: center; height: var(--bx-row2); }
+  #navContainer::before, #navContainer::after { display: none; }
+  #navContainer > .navbar-header { order: 2; float: none; margin: 0 0 0 auto; }
+  #navContainer > #td-navbar-collapse { order: 1; flex: 1 1 auto; margin: 0 !important; padding: 0 !important; border: 0; box-shadow: none; }
+  #collapseMe { display: flex; flex-wrap: nowrap; float: none; margin: 0 0 0 -14px !important; }
+  .navbar.themed.tdbar .navbar-nav > li > a {
+    position: relative; display: block; padding: 18px 14px !important; border: 0 !important;
+    font-size: 15px; font-weight: 700; line-height: 20px; text-decoration: none; white-space: nowrap;
+  }
+  .navbar.themed.tdbar .navbar-nav > li > a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
+  .navbar.themed.tdbar .navbar-nav > li > a:hover::after { background: var(--bx-sky-300); }
+  .navbar.themed.tdbar .navbar-nav > li.active > a::after { background: var(--bx-red-line); }
+}
+
+/* section sub-menu (Services A-Z, Search, My Favorites ...) */
+.tdbar-sub.navbar-subnav { background: #fff; border: 0; border-bottom: 1px solid var(--bx-line); min-height: 0; margin: 0; }
+.tdbar-sub > .container > .navbar-nav { margin: 0 0 0 -12px !important; float: none; display: flex; flex-wrap: wrap; }
+.tdbar-sub .navbar-nav > li > a { padding: 10px 12px; font-size: 14px; font-weight: 600; color: var(--bx-muted) !important; text-decoration: none; }
+.tdbar-sub .navbar-nav > li > a:hover { color: var(--bx-navy) !important; background: transparent; text-decoration: underline; }
+.tdbar-sub .navbar-nav > li.active > a { color: var(--bx-navy) !important; box-shadow: inset 0 -2px 0 var(--bx-navy); }
+
+/* ===== 5. Page title band (built by portal.js; without it titles stay in the page) ===== */
+.bx-pagehead {
+  position: relative; padding: 22px 0 28px; margin-bottom: 32px;
+  background: var(--bx-sky-100); box-shadow: 0 0 0 100vmax var(--bx-sky-100); clip-path: inset(0 -100vmax);
+}
+.bx-pagehead::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: 0; height: 1px; background: var(--bx-sky-300); }
+.breadcrumb { float: none !important; margin: 0 0 10px; padding: 0; background: transparent; font-size: 14px; }
+.bx-pagehead .breadcrumb > li.active:last-child { display: none; }   /* the title right below says where you are */
+.breadcrumb > li + li::before { content: "\203A"; color: #6b7280; padding: 0 8px; }
+.breadcrumb a { color: var(--bx-muted) !important; font-weight: 600; text-decoration: none; }
+.breadcrumb a:hover { color: var(--bx-navy) !important; text-decoration: underline; }
+.breadcrumb > li.active, .breadcrumb > li.active a { color: var(--bx-ink) !important; font-weight: 600; }
+#content h1 { margin: 0; font-size: clamp(27px, 1.1vw + 22px, 38px); line-height: 1.15; font-weight: 800; }
+#content h1 .category-icon { font-size: .78em; margin-right: .3em; color: var(--bx-navy) !important; }
+#content h1 span[style*="font-size" i] { font-size: 15px !important; font-weight: 600; color: var(--bx-muted); margin-left: 10px; vertical-align: middle; letter-spacing: 0; }
+.bx-pagehead [id$="_divCategoryDescription"], #divCats > [id$="_divCategoryDescription"] {
+  background: transparent; border: 0; box-shadow: none; padding: 0; margin: 10px 0 0; max-width: 70ch; font-size: 18px; color: var(--bx-muted);
+}
+[id$="_divTags"] { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+[id$="_divTags"] .fa-circle { display: none; }
+[id$="_divTags"] > .fa-tags { color: var(--bx-muted) !important; margin: 0 4px 0 0; }
+[id$="_divTags"] a { padding: 2px 11px; border-radius: var(--bx-pill); background: #fff; border: 1px solid var(--bx-sky-300); font-size: 13px; font-weight: 600; text-decoration: none; }
+[id$="_divTags"] a:hover { border-color: var(--bx-navy); }
+
+/* ===== 6. Homepage ===== */
+/* the banner: one sky background behind the heading, TDX's search and the popular links, however tall they get */
+#Column1:has(.bx-hero) { display: grid; grid-template-columns: minmax(0, 1fr); float: none; width: auto; }
+#Column1:has(.bx-hero)::before {
+  content: ""; grid-column: 1; grid-row: 1 / span 2; margin: 0 calc(50% - 50vw);
+  background: linear-gradient(90deg, rgba(255, 255, 255, .97) 0%, rgba(255, 255, 255, .9) 36%, rgba(255, 255, 255, .35) 72%, rgba(255, 255, 255, 0) 100%),
+              var(--bx-sky-plate) center / cover #cfe6f3;
+  border-bottom: 1px solid var(--bx-sky-300);
+}
+#Column1:has(.bx-hero):has(.bx-chips)::before { grid-row: 1 / span 3; }
+/* very wide screens: tie the white fade to the content column, not the window, so the heading always
+   sits on the same light background however wide the window is */
+@media (min-width: 1600px) {
+  #Column1:has(.bx-hero)::before {
+    background: linear-gradient(90deg, rgba(255, 255, 255, .97) calc(50% - 600px), rgba(255, 255, 255, .9) calc(50% - 160px), rgba(255, 255, 255, .35) calc(50% + 400px), rgba(255, 255, 255, 0) calc(50% + 720px)),
+                var(--bx-sky-plate) center / cover #cfe6f3;
+  }
+}
+#Column1:has(.bx-hero) > .desktop-module { grid-column: 1; position: relative; margin: 0 !important; }
+#Column1 > .desktop-module:has(.bx-hero) { grid-row: 1; padding-top: 60px; }
+#Column1 > .desktop-module:has(.bx-hero) + .desktop-module { grid-row: 2; padding-bottom: 20px; }
+#Column1 > .desktop-module:has(.bx-chips) { grid-row: 3; padding-bottom: 52px; }
+#Column1:has(.bx-hero):not(:has(.bx-chips)) > .desktop-module:has(.bx-hero) + .desktop-module { padding-bottom: 56px; }
+
+.bx-eyebrow { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--bx-muted); }
+.bx-hero h1 { margin: 0 0 14px; font-size: clamp(34px, 2.6vw + 20px, 52px) !important; line-height: 1.05; font-weight: 800; }
+.bx-lede { margin: 0 0 24px; max-width: 46ch; font-size: 19px; color: #2b2f36; }
+#Column1 > .desktop-module:has(.bx-hero) + .desktop-module .site-search {
+  max-width: 660px !important; height: 60px; margin: 0 !important; padding: 0 8px 0 10px !important;
+  background: #fff !important; border: 1px solid var(--bx-line-strong) !important; border-radius: var(--bx-pill) !important; box-shadow: var(--bx-e2);
+}
+#Column1 > .desktop-module:has(.bx-hero) + .desktop-module .site-search > .form-control { font-size: 18px; }
+#Column1 > .desktop-module:has(.bx-hero) + .desktop-module .site-search > span.input-group-btn .btn { width: 44px; height: 44px; padding: 0; background: var(--bx-navy) !important; color: #fff !important; }
+#Column1 > .desktop-module:has(.bx-hero) + .desktop-module .site-search > span.input-group-btn .btn:hover { background: #2f3e53 !important; }
+
+.bx-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 15px; }
+.bx-chips-label { margin-right: 2px; font-weight: 700; color: var(--bx-navy); }
+.bx-chips a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: var(--bx-pill); background: rgba(255, 255, 255, .88); border: 1px solid var(--bx-line-strong); font-weight: 600; text-decoration: none !important; }
+.bx-chips a:hover { background: #fff; border-color: var(--bx-navy); }
+
+.bx-h { margin: 44px 0 16px !important; padding: 0 !important; border: 0 !important; font-size: 24px !important; font-weight: 800; }
+.bx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bx-tile {
+  position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 18px 44px 18px 18px;
+  background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); box-shadow: var(--bx-e1);
+  color: var(--bx-ink) !important; text-decoration: none !important; transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+}
+.bx-tile:hover { box-shadow: var(--bx-e2); border-color: var(--bx-sky-300); transform: translateY(-2px); }
+.bx-tile-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--bx-sky-100); color: var(--bx-navy); font-size: 19px; }
+.bx-tile strong { display: block; font-size: 17px; line-height: 1.3; color: var(--bx-navy); }
+.bx-tile-desc { display: block; margin-top: 2px; font-size: 15px; line-height: 1.4; color: var(--bx-muted); }
+
+.bx-browse { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.bx-browse-col { background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); box-shadow: var(--bx-e1); overflow: hidden; }
+.bx-browse-col h3 { margin: 0; padding: 18px 20px 12px; font-size: 13px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted) !important; }
+.bx-row { position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 12px 48px 12px 20px; border-top: 1px solid var(--bx-line-soft); font-size: 17px; font-weight: 700; text-decoration: none !important; }
+.bx-row:hover { background: var(--bx-sky-50); }
+.bx-row-icon { flex: none; width: 22px; text-align: center; font-size: 17px; color: var(--bx-muted); }
+.bx-more { display: block; padding: 14px 20px; border-top: 1px solid var(--bx-line); background: var(--bx-sky-50); font-weight: 700; text-decoration: none !important; }
+.bx-more::after { content: " \2192"; }
+.bx-more:hover { text-decoration: underline !important; }
+
+/* chevrons, drawn with borders so they need no icon font */
+.bx-tile::after, .bx-row::after, .category-box::after,
+#divCats .gutter-bottom > .gutter-bottom-lg::after, #divContent > .search-result::after {
+  content: ""; position: absolute; right: 22px; top: 50%; width: 9px; height: 9px; margin-top: -5px;
+  border-top: 2px solid #7b8694; border-right: 2px solid #7b8694; transform: rotate(45deg);
+}
+
+/* TDX's own homepage panels (Popular Services, Popular Articles) */
+.desktop-module.panel { margin-bottom: 24px; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r) !important; box-shadow: var(--bx-e1); background: #fff; overflow: hidden; }
+.desktop-module.panel.no-border { border: 0 !important; border-radius: 0 !important; box-shadow: none; background: transparent; overflow: visible; }
+.desktop-module.no-border > .ModuleContent { background: transparent !important; padding: 0 !important; }
+.desktop-module.panel:not(.no-border) > .ModuleContent { padding: 0 0 6px !important; }
+.desktop-module.panel:not(.no-border) > .panel-heading { padding: 18px 20px 8px; }
+#Column2 > .desktop-module, #Column3 > .desktop-module { margin-top: 28px; }
+.desktop-module .ModuleContent .border-bottom { padding: 12px 20px !important; border-color: var(--bx-line-soft) !important; }
+.desktop-module .ModuleContent .border-bottom:last-child { border-bottom: 0 !important; }
+.desktop-module .ModuleContent .border-bottom a { font-weight: 600; text-decoration: none; }
+.desktop-module .ModuleContent .border-bottom a:hover { text-decoration: underline; }
+.desktop-module .ModuleContent .text-center { color: var(--bx-muted); }
+
+/* ===== 7. Cards, panels, buttons, forms ===== */
+.panel { margin-bottom: 20px; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); box-shadow: var(--bx-e1); overflow: hidden; }
+.panel-default > .panel-heading { padding: 18px 20px 6px; background: #fff; border: 0; }
+.panel-heading .panel-title, .panel-heading .panel-title *:not([class*="fa-"]) {
+  font-family: var(--bx-font) !important; font-size: 18px !important; font-weight: 800 !important; line-height: 1.25; color: var(--bx-navy) !important; letter-spacing: -.01em;
+}
+.panel-body { padding: 10px 20px 18px; }
+.panel-footer { padding: 12px 20px; background: #fff; border-top: 1px solid var(--bx-line-soft); }
+.panel-footer a { font-size: 15px; font-weight: 700; text-decoration: none; }
+.panel-footer a:hover { text-decoration: underline; }
+.panel-list { margin: 0; padding: 0; list-style: none; }
+.panel-list > li { margin: 0 !important; padding: 9px 0; border-bottom: 1px solid var(--bx-line-soft); line-height: 1.4; }
+.panel-list > li:last-child { border-bottom: 0; }
+.panel-body a { font-weight: 600; text-decoration: none; }
+.panel-body a:hover { text-decoration: underline; }
+.panel-body .gray { color: var(--bx-muted); font-size: 15px; }
+.tag-list .panel-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-list .panel-list > li { padding: 0; border: 0; font-size: 13px; color: var(--bx-muted); }
+.tag-list .panel-list > li a { display: inline-block; margin-right: 3px; padding: 3px 11px; border-radius: var(--bx-pill); background: var(--bx-sky-50); border: 1px solid var(--bx-sky-300); font-size: 13px; }
+.well { background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); box-shadow: none; }
+
+.btn { border-radius: var(--bx-r-sm); font-weight: 700; }
+.btn-primary { background: var(--bx-navy) !important; border-color: var(--bx-navy) !important; color: #fff !important; }
+.btn-primary:hover, .btn-primary:focus { background: #2f3e53 !important; border-color: #2f3e53 !important; }
+a.DetailAction, button.DetailAction {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 10px 16px; text-align: left;
+  background: #fff !important; color: var(--bx-navy) !important; border: 1px solid var(--bx-line-strong); border-radius: var(--bx-r-sm);
+  box-shadow: none; font-weight: 700; text-decoration: none !important;
+}
+a.DetailAction:hover, button.DetailAction:hover { background: var(--bx-sky-50) !important; border-color: var(--bx-navy); }
+a.DetailAction [class*="fa-"], button.DetailAction [class*="fa-"] { color: var(--bx-navy) !important; }
+/* On a service page, requesting the service is the main action. TDX wraps each request button in a
+   <span> with no id, which is how they are told apart from Share, Add to Favorites and the staff
+   buttons (Edit Service, Add Service Offering: spans with ids). */
+#divSidebar span:not([id]) > a.DetailAction { padding: 13px 18px; background: var(--bx-navy) !important; border-color: var(--bx-navy); color: #fff !important; font-size: 17px; }
+#divSidebar span:not([id]) > a.DetailAction:hover { background: #2f3e53 !important; }
+#divSidebar span:not([id]) > a.DetailAction [class*="fa-"] { color: #fff !important; }
+
+.dropdown-menu { padding: 6px; border: 1px solid var(--bx-line); border-radius: 10px; box-shadow: var(--bx-e2); }
+.dropdown-menu > li > a { padding: 8px 12px; border-radius: 6px; text-decoration: none; }
+[id$="_divCategorySearch"] { display: flex; align-items: center; width: 100%; margin-bottom: 20px; padding: 3px 4px 3px 16px; background: #fff; border: 1px solid var(--bx-line-strong); border-radius: var(--bx-pill); }
+[id$="_divCategorySearch"] .form-control { flex: 1; width: auto; float: none; height: 38px; padding: 0; font-size: 15px; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+[id$="_divCategorySearch"] .form-control:focus-visible { outline: 0 !important; }
+[id$="_divCategorySearch"] .input-group-btn { display: block; width: auto; }
+[id$="_divCategorySearch"] .btn { height: 36px; border: 0 !important; background: transparent !important; border-radius: var(--bx-pill) !important; }
+[id$="_divCategorySearch"]:focus-within { border-color: var(--bx-navy); box-shadow: 0 0 0 3px rgba(29, 39, 59, .14); }
+
+/* ===== 8. Category and list pages (Knowledge Base, Services) ===== */
+#divCats > h2, [id$="_divServices"] > h2 { margin: 28px 0 12px; padding: 0; border: 0; font-size: 20px; font-weight: 800; }
+#divCats > h2:first-child, #divCats > [id$="_divCategoryDescription"] + h2 { margin-top: 0; }
+#divCats > .gutter-bottom:has(> .category-box) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 8px; }
+.category-box {
+  position: relative; width: auto !important; height: auto !important; float: none !important; margin: 0 !important;
+  background: #fff; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r); box-shadow: var(--bx-e1);
+  transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+}
+.category-box:hover { box-shadow: var(--bx-e2); border-color: var(--bx-sky-300) !important; transform: translateY(-2px); }
+.category-box .category-box-text-content {
+  display: flex; align-items: center; gap: 16px; padding: 18px 44px 18px 18px;
+  max-height: none !important; height: auto !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important;
+}
+.category-box .text-fade::after, .category-box .category-box-button-container { display: none !important; }
+.category-box .media-left { display: block; flex: none; padding: 0; }
+.category-box .category-icon {
+  margin: 0 !important; width: 48px !important; height: 48px; line-height: 48px !important; text-align: center; font-size: 21px !important;
+  border-radius: 12px; background: var(--bx-sky-100); color: var(--bx-navy) !important;
+}
+.category-box .media-body { display: block; width: auto; }
+.category-box h3.category-title { margin: 0; font-size: 17px; line-height: 1.3; }
+.category-box .category-title a { font-weight: 800 !important; text-decoration: none !important; }
+.category-box-description { margin-top: 3px; }
+.category-box-description small { font-size: 14.5px; line-height: 1.4; color: var(--bx-muted); }
+
+/* lists of articles, services and search results: rows in one card, the whole row clickable */
+#divCats .gutter-bottom:has(> .gutter-bottom-lg), #divContent:has(> .search-result) {
+  padding: 0; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); box-shadow: var(--bx-e1); overflow: hidden;
+}
+#divCats .gutter-bottom > .gutter-bottom-lg, #divContent > .search-result {
+  position: relative; margin: 0 !important; padding: 15px 52px 15px 20px !important; border-bottom: 1px solid var(--bx-line-soft);
+}
+#divCats .gutter-bottom > .gutter-bottom-lg:last-child, #divContent > .search-result:last-of-type { border-bottom: 0; }
+#divCats .gutter-bottom > .gutter-bottom-lg:hover, #divContent > .search-result:hover { background: var(--bx-sky-50); }
+#divCats .gutter-bottom > .gutter-bottom-lg > h3, #divContent > .search-result > h2 { margin: 0 !important; font-size: 17px !important; line-height: 1.35; }
+#divCats .gutter-bottom > .gutter-bottom-lg > h3 > a, #divContent > .search-result > h2 > a { font-weight: 700; text-decoration: none !important; }
+#divCats .gutter-bottom > .gutter-bottom-lg > h3 > a::after, #divContent > .search-result > h2 > a::after { content: ""; position: absolute; inset: 0; }
+#divCats .gutter-bottom > .gutter-bottom-lg > h3 > a:focus-visible, #divContent > .search-result > h2 > a:focus-visible { outline: 0 !important; }
+#divCats .gutter-bottom > .gutter-bottom-lg:has(a:focus-visible), #divContent > .search-result:has(a:focus-visible) { outline: 3px solid var(--bx-focus); outline-offset: -3px; }
+#divCats .gutter-bottom > .gutter-bottom-lg > .gray { margin-top: 3px; font-size: 15px; color: var(--bx-muted); }
+#divCats .gutter-bottom > .gutter-bottom-lg > .gray:empty { display: none; }
+
+/* ===== 9. Articles and services ===== */
+@media (min-width: 992px) {
+  .row:has(> #divMainContent) { display: flex; align-items: flex-start; gap: 36px; margin: 0; }
+  .row:has(> #divMainContent)::before, .row:has(> #divMainContent)::after { display: none; }
+  #divMainContent { flex: 1 1 0; min-width: 0; width: auto; float: none; padding: 0; }
+
+  /* The right-hand column. Its parts sit in a wrapping row so the small action buttons (Subscribe,
+     Share, Edit, Add to Favorites) can share a line; everything else takes a full line. The 4px of
+     padding keeps focus rings from being cut off when the column scrolls; the negative margins put
+     its contents back on the page's edges.
+
+     What stays in view while the page scrolls (portal.js measures the column and sets .bx-rail-fits):
+     - The column fits in the window: all of it stays in view.
+     - It doesn't fit: it scrolls with the page. On an article, .bx-pin ("On this page") still stays
+       in view and the rest slides under it. A service has no .bx-pin, so nothing of its column stays.
+     - No script: nothing is pinned and there is no "On this page". */
+  .row:has(> #divMainContent) > .col-md-4 {
+    flex: 0 0 308px; width: 308px; float: none; align-self: stretch; padding: 4px; margin: -4px -4px 0 0;
+    display: flex; flex-flow: row wrap; align-content: flex-start; gap: 12px 8px;
+  }
+  .row:has(> #divMainContent) > .col-md-4 > * { flex: 0 0 100%; min-width: 0; margin: 0 !important; }
+  .row.bx-rail-fits:has(> #divMainContent) > .col-md-4 {
+    align-self: flex-start; position: sticky; top: calc(var(--bx-row2) + 20px);
+    max-height: calc(100vh - var(--bx-row2) - 36px); overflow-y: auto;
+  }
+  /* The pin's own top padding is the gap under the menu row, so nothing shows through that gap while
+     the rest of the column slides under it. The negative margin takes the padding back out of the
+     layout (12px of it is the column's own gap). */
+  .row:has(> #divMainContent) > .col-md-4 > .bx-pin {
+    position: sticky; top: var(--bx-row2); z-index: 2; max-height: calc(100vh - var(--bx-row2) - 16px); overflow-y: auto;
+    margin-top: -12px !important; padding-top: 24px;
+    background: var(--bx-page); box-shadow: 0 0 0 4px var(--bx-page), 0 8px 8px -4px var(--bx-page);
+  }
+  .row:has(> #divMainContent) > .col-md-4 > .bx-pin:first-child { margin-top: -24px !important; }
+  .row.bx-rail-fits:has(> #divMainContent) > .col-md-4 > .bx-pin { position: static; max-height: none; overflow: visible; background: transparent; box-shadow: none; }
+  .bx-pin :focus-visible { outline-offset: -3px; }   /* inside, so the scrolling box doesn't cut it off */
+  /* portal.js adds this to a box that is scrolling on its own, so its last lines fade out as a hint */
+  .bx-more-below { -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
+  .row.bx-solo:has(> #divMainContent) > .col-md-4 { display: none; }
+  .row.bx-solo > #divMainContent { max-width: 860px; }
+
+  /* the small action buttons: side by side, as many as fit on a line */
+  .row:has(> #divMainContent) > .col-md-4 > :is(.DetailAction, [id*="UpdatePanel"]:has(> .DetailAction), span[id]:has(> .DetailAction)) { flex: 1 1 auto; width: auto; }
+  .row:has(> #divMainContent) > .col-md-4 > .DetailAction,
+  .row:has(> #divMainContent) > .col-md-4 > :is([id*="UpdatePanel"], span[id]) > .DetailAction {
+    width: 100%; min-height: 40px; margin: 0 !important; padding: 8px 12px; justify-content: center; gap: 6px; font-size: 14.5px; white-space: nowrap;
+  }
+
+  /* panels in the column: compact, so the column usually fits the window */
+  .row:has(> #divMainContent) > .col-md-4 .panel { margin: 0; box-shadow: none; }
+  .row:has(> #divMainContent) > .col-md-4 .panel-default > .panel-heading { padding: 14px 16px 2px; }
+  .row:has(> #divMainContent) > .col-md-4 .panel-heading .panel-title,
+  .row:has(> #divMainContent) > .col-md-4 .panel-heading .panel-title *:not([class*="fa-"]) { font-size: 17px !important; }
+  .row:has(> #divMainContent) > .col-md-4 .panel-body { padding: 4px 16px 10px; }
+  .row:has(> #divMainContent) > .col-md-4 :is([id$="_divKB"], [id$="_divRelatedServicesAndOfferings"], [id$="_divServiceOfferings"]) .panel-body > div { padding: 8px 0; font-size: 14px; line-height: 1.4; }
+  .row:has(> #divMainContent) > .col-md-4 :is([id$="_divKB"] .panel-body .font-md, [id$="_divRelatedServicesAndOfferings"] .panel-body a, [id$="_divServiceOfferings"] .panel-body a) { font-size: 15px; line-height: 1.35; }
+  .row:has(> #divMainContent) > .col-md-4 [id$="_divKB"] [id$="_divSummary"] { display: none; }   /* titles only here; the summaries show on phones */
+  .row:has(> #divMainContent) > .col-md-4 :is([id$="_divRelatedServicesAndOfferings"] .panel-body > div > div:not(.clearfix), [id$="_divServiceOfferings"] .panel-body .gray) {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  /* no attachments: the heading already says (0), so the empty "No files found" box isn't repeated */
+  .row:has(> #divMainContent) > .col-md-4 #divAttachments .js-attachments-body[data-attachments-count="0"]:not(:has(> :not(.alert))) { display: none; }
+  .row:has(> #divMainContent) > .col-md-4 #divAttachments .panel-heading:has(+ .js-attachments-body[data-attachments-count="0"]) { padding-bottom: 12px; }
+}
+#divMainContent > h1 { margin-bottom: 4px; }    /* no script: the title stays above the article */
+/* --- 9a. The article or service text: the design's own defaults. These set what TDX leaves unset;
+   nothing here overrides a style an author typed into an article. --- */
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) {
+  margin-top: 0 !important; padding: 36px 44px 32px; max-width: none; background: #fff; border: 1px solid var(--bx-line);
+  border-radius: var(--bx-r); box-shadow: var(--bx-e1); font-size: 17px; line-height: 1.65; overflow-wrap: break-word;
+}
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) > :first-child { margin-top: 16px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, li) { color: var(--bx-ink); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h2 { margin: 0 0 12px; padding: 0; border: 0; font-size: 24px; line-height: 1.25; font-weight: 800; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h3 { margin: 28px 0 8px; font-size: 19px; line-height: 1.3; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h4 { margin: 22px 0 6px; font-size: 17px; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) h5 { font-size: 16px; font-weight: 700; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(h2, h3, h4):first-child { margin-top: 0; }
+/* A second-level heading that follows other text starts a new section: room and a line above it.
+   This is what makes clean HTML (plain headings, no hand-made boxes) look the same as a tidied article. */
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, div, section, table, blockquote, pre, h2, h3, h4):not(:empty) ~ h2 { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--bx-line); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) hr + h2 { margin-top: 0; padding-top: 0; border-top: 0; }   /* the author already drew the line */
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(ol, ul) { margin: 8px 0 14px; padding-left: 26px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li { margin-bottom: 8px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) li > :is(ol, ul) { margin-top: 8px; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) ol > li::marker { font-weight: 700; color: var(--bx-navy); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) a { font-weight: 600; text-decoration: underline; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) img { max-width: 100%; height: auto !important; }   /* a picture wider than the page shrinks in proportion */
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) hr { margin: 24px 0; border: 0; border-top: 1px solid var(--bx-line-strong); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(code, kbd, tt) {
+  padding: 1px 6px; background: var(--bx-sky-50); border: 1px solid var(--bx-line); border-radius: 5px; box-shadow: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; color: var(--bx-navy);
+}
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert { margin: 16px 0; padding: 14px 18px; border: 0; border-left: 4px solid; border-radius: var(--bx-r-sm); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-info { background: var(--bx-sky-50); border-color: var(--bx-focus); color: var(--bx-navy); }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-warning { background: #fff7e0; border-color: #b07d00; color: #4a3800; }
+:is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert-danger { background: #fdecee; border-color: var(--bx-red-line); color: #5c0710; }
+
+/* --- 9b. Tidying what authors typed or pasted. Over the years authors have styled articles by hand:
+   grey boxes around sections, blank lines for spacing, indents, their own fonts, sizes and colours,
+   bordered tables. These rules replace that hand styling with the design's, without anyone editing
+   an article.
+
+   They are the only rules that override an author's own styling, and they can be switched off as a
+   set: when <html> has the class "bx-authored" (portal.js sets it when CONTENT = "authored"), none of
+   them apply and article text is shown as its author wrote it. ":where()" adds the switch without
+   changing how strongly each rule applies. What each rule replaces, and how many live articles use
+   it, is in RESEARCH.md section 13. --- */
+/* grey boxes around sections: flattened into plain sections with a line between them. Matched at any
+   depth, because one live article wraps its whole text in an extra <div>. */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i][style*="border" i]:not(td *) {
+  padding: 24px 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i][style*="border" i]:not(td *):is(:first-child, p:empty:first-child + div) { padding-top: 0 !important; }   /* the first thing in the article: the sheet's own top room is enough */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, div, section, table, blockquote, pre, h2, h3, h4):not(:empty) ~ div[style*="background-color" i][style*="border" i]:not(td *) { border-top: 1px solid var(--bx-line) !important; }
+/* ...and, when the text right before it has no box of its own (a section someone has cleaned up), the same room above the line */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(p, ul, ol, section, table, blockquote, pre, h2, h3, h4):not(:empty) + div[style*="background-color" i][style*="border" i]:not(td *) { margin-top: 36px; }
+/* the blank line authors put between two of those boxes. Only a <div> that sits right between two
+   boxes and holds no more than a blank link or line break: a plain <div> with real text is never hidden. */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) div[style*="background-color" i] + div:not([class]):not([style]):not(:has(> :not(a, br))):has(+ div[style*="background-color" i]) { height: 0; overflow: hidden; }
+/* headings underlined or resized by hand */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(h2, h3, h4) :is(u, span[style*="font-size" i]) { text-decoration: none; font-size: inherit !important; }
+/* indents typed into sections and paragraphs */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) section { margin-left: 0 !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) p[style*="margin-left" i] { margin-left: 0 !important; }
+/* pictures: each on its own line with a thin frame */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) img {
+  display: block; margin: 14px 0; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); box-shadow: var(--bx-e1);
+}
+/* fonts chosen by hand go back to the page's font, except typewriter fonts, which authors use for
+   things to type: those keep their meaning and get the look of code */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) span[style*="font-family" i] { font-family: inherit !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) span:is([style*="courier" i], [style*="monospace" i], [style*="consolas" i]) {
+  padding: 1px 6px; background: var(--bx-sky-50); border: 1px solid var(--bx-line); border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: .9em; color: var(--bx-navy);
+}
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) .alert span[style*="font-size" i] { font-size: 16px !important; }
+/* a colour set inside a link (usually bright blue): links look like the page's other links */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) a [style*="color" i] { color: inherit !important; }
+/* tables: heavy borders become rows with dividers */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) table {
+  max-width: 100%; margin: 16px 0; border-collapse: separate !important; border-spacing: 0; overflow: hidden;
+  background: #fff; border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r-sm); font-size: 16px; line-height: 1.5;
+}
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, td) { padding: 12px 14px !important; border: 0 !important; border-top: 1px solid var(--bx-line-soft) !important; vertical-align: top; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) table > :first-child > tr:first-child > :is(th, td) { border-top: 0 !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, thead td) { background: var(--bx-sky-50); color: var(--bx-navy); font-weight: 700; text-align: left; }
+/* column headings never break in the middle of a word ("Employ-ee"); the column grows to fit the word instead */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(th, thead td, tr:first-child > td) { word-break: normal; overflow-wrap: normal; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) .table-hover > tbody > tr:hover { background: transparent; }   /* rows aren't clickable, so no hover */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td > :last-child { margin-bottom: 0; }
+/* a cell that pairs a floated picture with a heading and text: small picture on the left, text beside it */
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td:has(img[style*="float" i]) { position: relative; height: 116px; padding-left: 122px !important; text-align: left !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td:has(img[style*="float" i]) div { text-align: left !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td img[style*="float" i] {
+  position: absolute; left: 16px; top: 14px; float: none !important; width: 88px !important; height: 88px !important; margin: 0 !important;
+  object-fit: cover; border-radius: 10px; box-shadow: none;
+}
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td p:has(> a > img[style*="float" i]) { margin: 0; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td > div[style*="background" i] { margin: 0 0 4px; padding: 0 !important; background: transparent !important; border: 0 !important; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td > div[style*="background" i] a { font-size: 18px; font-weight: 800; text-decoration: none; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td > div[style*="background" i] a:hover { text-decoration: underline; }
+:where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td span[style*="font-size" i] { font-size: inherit !important; }
+
+/* --- 9d. The same text inside TDX's editor. The editor draws the text in a frame of its own, which
+   TDX fills with its own styles only. portal.js loads this file into that frame and marks its body
+   "bx-content", so every rule in 9a to 9c applies there too and an author edits the article looking as
+   it will be published. The white sheet is as wide as the published text, so lines break in the same
+   places. Nothing here is saved with the article. --- */
+html:has(> body.bx-content) { background: var(--bx-page); }
+body.bx-content.cke_editable {
+  min-width: 0; max-width: 796px; min-height: 100%; margin: 0 !important; background: #fff !important;
+  border: 0; border-left: 1px solid transparent; border-right: 1px solid var(--bx-line); border-radius: 0; box-shadow: none;
+  font-size: 17px; line-height: 1.65; color: var(--bx-ink);   /* TDX's editor style sheet sets these on the body too */
+}
+body.bx-content .accordion-target { display: block; }   /* always open while editing */
+body.bx-content :is(ol, ul, dl) { padding-right: 0; }   /* the editor pads lists on both sides; the published page only on the left */
+
+/* --- 9c. With the tidying off, an article that brings its own boxes needs less room around them --- */
+html.bx-authored :is([id$="_divBody"], [id$="_divDescription"], .bx-content):has(div[style*="background-color" i][style*="border" i]) { padding: 8px 24px 24px; }
+
+/* accordions (TDX's editor adds them; Bootstrap opens and closes them) */
+.accordion { margin: 20px 0; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r-sm); overflow: hidden; }
+.accordion-trigger {
+  position: relative; margin: 0 !important; padding: 14px 52px 14px 18px !important; background: var(--bx-sky-50); border: 0;
+  font-size: 17px !important; line-height: 1.35; font-weight: 700; color: var(--bx-navy) !important; cursor: pointer; user-select: none;
+}
+.accordion-trigger:hover { background: var(--bx-sky-100); }
+.accordion-trigger:focus-visible { outline-offset: -3px; }
+.accordion-trigger::before { content: none !important; }
+.accordion-trigger::after {
+  content: "" !important; position: absolute; right: 22px; top: 50%; width: 9px; height: 9px; margin-top: -7px;
+  border: solid #5b6675; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease;
+}
+.accordion:has(> .accordion-target.in) > .accordion-trigger::after { margin-top: -2px; transform: rotate(225deg); }
+.accordion-target { padding: 0 18px; border-top: 1px solid transparent; }
+.accordion-target.in, .accordion-target.collapsing { border-top-color: var(--bx-line); }
+.accordion-target > :first-child { margin-top: 14px; }
+.accordion-target > :last-child { margin-bottom: 14px; }
+.accordion-target > p:empty { display: none; }
+
+/* "Was this helpful?" under an article. Signed out it is a sign-in link and the review count. Signed in
+   it is a Yes / No question; either answer opens TDX's comment box. */
+[id$="_divFeedback2"] { margin: 20px 0 0 !important; padding: 16px 20px; font-size: 16px; }
+#divHelpfulYesNo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 0; }
+#divHelpfulYesNo::before, #divHelpfulYesNo::after { display: none; }
+#divHelpfulYesNo > [class*="col-"] { width: auto; float: none; padding: 0; }
+#divHelpfulYesNo > .text-right { margin-left: auto; font-size: 15px; color: var(--bx-muted); }
+#divWasHelpful { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: var(--bx-navy); }
+#divWasHelpful .btn { min-width: 68px; margin: 0 0 0 4px !important; padding: 7px 18px; background: #fff !important; border: 1px solid var(--bx-line-strong) !important; border-radius: var(--bx-pill); color: var(--bx-navy) !important; }
+#divWasHelpful .btn:hover, #divWasHelpful .btn:focus { background: var(--bx-sky-50) !important; border-color: var(--bx-navy) !important; }
+#divFeedbackRecorded { font-weight: 700; color: #1e5631; }
+[id$="_divFeedback2"] a { font-weight: 700; }
+#divHelpfulComments { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--bx-line-soft); }
+#divHelpfulComments > label { display: block; margin: 0 0 6px; font-weight: 700; color: var(--bx-navy); }
+#divHelpfulComments textarea.form-control { width: 100%; max-width: none; padding: 10px 12px; font-size: 16px; line-height: 1.5; border: 1px solid var(--bx-line-strong); border-radius: var(--bx-r-sm); box-shadow: none; }
+#divHelpfulComments textarea.form-control:focus { border-color: var(--bx-navy); box-shadow: 0 0 0 3px rgba(29, 39, 59, .14); }
+#divHelpfulComments > .gutter-top { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+#divHelpfulComments > .gutter-top .pull-right { float: none !important; }
+.btn-default { background: #fff; border-color: var(--bx-line-strong); color: var(--bx-navy); }
+.btn-default:hover, .btn-default:focus { background: var(--bx-sky-50); border-color: var(--bx-navy); color: var(--bx-navy); }
+
+/* History and Feedback tabs (staff with the "Details and Feed" permission only) */
+#divMainContent > .tab-content:not(:has(.tab-pane)) { margin: 0; }   /* everyone else gets an empty box here */
+#divMainContent > .clearfix:has(> .nav-shelf) { display: flex; align-items: center; margin-top: 32px; border-bottom: 1px solid var(--bx-line); }
+/* TDX styles these as small upper-case pills with a red edge, using !important, so these need it too */
+#content .nav.nav-shelf { float: none !important; display: flex; margin: 0 0 -1px; padding: 0; border: 0; }
+#content .nav.nav-shelf > li { flex: 0 0 auto; float: none; width: auto; margin: 0; }
+#content .nav.nav-shelf > li > a {
+  display: block; margin: 0 !important; padding: 10px 16px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  font-size: 15px !important; font-weight: 700; text-transform: none !important; letter-spacing: 0; color: var(--bx-muted) !important; text-decoration: none;
+  box-shadow: inset 0 -3px 0 transparent !important;
+}
+#content .nav.nav-shelf > li > a:hover { box-shadow: inset 0 -3px 0 var(--bx-sky-300) !important; }
+#content .nav.nav-shelf > li.active > a { color: var(--bx-navy) !important; box-shadow: inset 0 -3px 0 var(--bx-navy) !important; }
+#divMainContent > .tab-content { margin-top: 20px; }
+/* feedback comments */
+[id$="_divFeedbackList"] > div { margin: 0 !important; padding: 16px 0 !important; border-bottom: 1px solid var(--bx-line-soft) !important; }
+[id$="_divFeedbackList"] > div:first-child { padding-top: 0 !important; }
+[id$="_divFeedbackList"] > div > h3 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 700; }
+[id$="_divFeedbackList"] > div > h3 a { text-decoration: none; }
+[id$="_divFeedbackList"] > div > h3 + div { margin: 1px 0 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--bx-muted); }
+[id$="_divFeedbackList"] > div > p { margin: 0 0 10px; max-width: 72ch; font-size: 16px; line-height: 1.55; color: var(--bx-ink); }
+[id$="_divFeedbackList"] .gray { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 14px; color: var(--bx-muted); }
+[id$="_divFeedbackList"] .gray :is(.btn-link, a) { padding: 0; font-size: 14px; font-weight: 600; text-decoration: none; }
+[id$="_divFeedbackList"] .gray :is(.btn-link, a):hover { text-decoration: underline; }
+[id$="_divFeedbackList"] .gray [class*="fa-"] { margin-right: 4px; }
+[id$="_divFeedbackList"] .gray > span:has(> em:empty) { display: none; }
+[id$="_divFeedbackList"] .gray em { font-style: normal; }
+[id$="_divFeedbackList"] .gray em br { display: none; }
+/* the history feed: type and colour only; its layout is TDX's own */
+.feed .nav-pills { display: flex; gap: 6px; margin: 0; padding: 0; }
+.feed .nav-pills > li { float: none; margin: 0; }
+.feed .nav-pills .btn { padding: 5px 14px; border-radius: var(--bx-pill); font-size: 14px; }
+.feed .nav-pills .btn.active { background: var(--bx-navy); border-color: var(--bx-navy); color: #fff; box-shadow: none; }
+.feed-entry { padding: 14px 0; border-bottom: 1px solid var(--bx-line-soft); }
+.feed-participant-name a { font-weight: 700; text-decoration: none; }
+.feed-item-text { margin: 2px 0 4px; font-size: 16px; line-height: 1.5; color: var(--bx-ink); }
+.feed-context, .feed-timestamp, .reply-context { font-size: 14px; color: var(--bx-muted); }
+.feed-actions .btn-link, .reply-context .btn-link { padding: 2px 12px 2px 0; font-size: 14px; font-weight: 600; text-decoration: none; }
+.feed-reply.feed-child-box { margin-top: 10px; padding: 10px 14px; background: var(--bx-sky-50); border: 0; border-radius: var(--bx-r-sm); }
+.profile-image.initials { background-color: var(--bx-sky-100) !important; color: var(--bx-navy) !important; font-weight: 700; }
+
+/* the right-hand column's own parts (portal.js builds .bx-pin, .bx-requests and the Show all buttons) */
+.bx-pin { display: grid; gap: 16px; }
+.bx-requests { display: grid; gap: 8px; }
+.bx-requests > span { display: block; }
+.bx-requests a.DetailAction { margin: 0 !important; }
+/* four or more request buttons read better as a list of choices than as a wall of buttons */
+.bx-requests-many { gap: 0; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); overflow: hidden; }
+.bx-rail-title { margin: 0 !important; padding: 14px 16px 8px; font-size: 17px !important; font-weight: 800; line-height: 1.25; }
+#divSidebar .bx-requests-many span:not([id]) > a.DetailAction {
+  min-height: 44px; padding: 10px 16px; background: transparent !important; border: 0; border-top: 1px solid var(--bx-line-soft);
+  border-radius: 0; color: var(--bx-navy) !important; font-size: 15.5px; line-height: 1.35; white-space: normal;
+}
+#divSidebar .bx-requests-many span:not([id]) > a.DetailAction:hover { background: var(--bx-sky-50) !important; }
+#divSidebar .bx-requests-many span:not([id]) > a.DetailAction [class*="fa-"] { color: var(--bx-navy) !important; }
+.bx-requests-many a.DetailAction:focus-visible { outline-offset: -3px; }
+.bx-capped > .bx-extra { display: none; }
+.bx-show-all {
+  display: block; width: 100%; margin: 6px 0 2px; padding: 8px 12px; background: var(--bx-sky-50); border: 1px solid var(--bx-line);
+  border-radius: var(--bx-r-sm); color: var(--bx-navy); font-size: 14.5px; font-weight: 700; line-height: 20px; text-align: center; cursor: pointer;
+}
+.bx-show-all:hover { background: var(--bx-sky-100); border-color: var(--bx-sky-300); }
+.panel-body > div:has(+ .bx-show-all), .bx-capped > div:nth-last-child(1 of :not(.bx-extra)) { border-bottom: 0 !important; }
+
+/* Details (signed-in people; staff see more rows) */
+#divDetails .panel-body { font-size: 14.5px; line-height: 1.45; color: var(--bx-ink); }
+#divDetails .panel-body > div, #divDetails .disp-group { margin: 0; padding: 3px 0; }
+#divDetails .disp-group { padding-top: 7px; }
+#divDetails .control-label { margin: 0 4px 0 0; padding: 0; font-size: 13.5px; font-weight: 700; color: var(--bx-muted); }
+#divDetails .control-label.gutter-left { margin-left: 14px; }
+#divDetails .label { padding: 2px 9px; border-radius: var(--bx-pill); font-size: 12.5px; font-weight: 700; }
+#divDetails .label-success { background: #e3f3e8; color: #1e5631; }
+#divDetails a { font-weight: 600; }
+
+/* "On this page" (portal.js) */
+.bx-toc { margin: 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--bx-line); }
+.bx-toc-title { margin: 0 0 8px !important; font-size: 13px !important; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--bx-muted) !important; }
+.bx-toc ol { margin: 0; padding: 0; list-style: none; }
+.bx-toc a { position: relative; display: block; padding: 6px 0; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--bx-muted) !important; text-decoration: none !important; }
+.bx-toc a:hover { color: var(--bx-navy) !important; text-decoration: underline !important; }
+.bx-toc a[aria-current="true"] { color: var(--bx-navy) !important; font-weight: 700; }
+.bx-toc a[aria-current="true"]::before { content: ""; position: absolute; left: -20px; top: 4px; bottom: 4px; width: 2px; background: var(--bx-navy); }
+.bx-toc-sub a { padding-left: 14px; font-size: 14.5px; font-weight: 500; }
+.bx-toc-sub a[aria-current="true"] { font-weight: 700; }
+
+/* related articles, related services and attachments. .bx-after is where portal.js puts them when it
+   is set to show them below the article instead of in the right-hand column. */
+.bx-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 32px; align-items: start; }
+.bx-after .panel { margin: 0; }
+[id$="_divKB"] .panel-body > div, [id$="_divRelatedServicesAndOfferings"] .panel-body > div { margin: 0 !important; padding: 10px 0; border-bottom: 1px solid var(--bx-line-soft); font-size: 15px; color: var(--bx-muted); line-height: 1.45; }
+[id$="_divKB"] .panel-body > div:last-child, [id$="_divRelatedServicesAndOfferings"] .panel-body > div:last-child { border-bottom: 0; }
+[id$="_divKB"] .panel-body .font-md, [id$="_divRelatedServicesAndOfferings"] .panel-body a { float: none !important; font-size: 16px; }
+#divAttachments .panel { border: 1px solid var(--bx-line) !important; border-radius: var(--bx-r) !important; }   /* TDX styles this one panel differently */
+#divAttachments .alert { margin: 0; padding: 12px; border: 0; background: var(--bx-sky-50); color: var(--bx-muted); border-radius: var(--bx-r-sm); }
+
+/* ===== 10. Search results ===== */
+#divSearch { margin-bottom: 20px; }
+#divSearch .site-search { height: 56px; max-width: 760px !important; margin: 0 !important; padding: 0 8px 0 10px !important; background: #fff !important; border: 1px solid var(--bx-line-strong) !important; border-radius: var(--bx-pill) !important; box-shadow: var(--bx-e1); }
+#divSearch .site-search > .form-control { font-size: 17px; }
+#divSearch .alert { margin: 16px 0 0; max-width: 760px; padding: 12px 16px; border: 0; border-left: 4px solid #b07d00; border-radius: var(--bx-r-sm); background: #fff7e0; color: #4a3800; }
+#divContent > hr { display: none; }
+#divContent > .search-result > .breadcrumb { margin: 3px 0 4px; font-size: 13px; }
+#divContent > .search-result > .breadcrumb > li, #divContent > .search-result > .breadcrumb > li.active { color: var(--bx-muted) !important; font-weight: 500; }
+#divContent > .search-result > .result-desc { max-width: 85ch; font-size: 15.5px; line-height: 1.5; color: #33373e; }
+.pagination-container { padding: 16px 20px; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.pagination > li > a, .pagination > li > span {
+  float: none; display: block; min-width: 40px; margin: 0; padding: 8px 12px; text-align: center; background: #fff;
+  border: 1px solid var(--bx-line-strong); border-radius: var(--bx-r-sm) !important; font-size: 15px; font-weight: 600; line-height: 22px; text-decoration: none;
+}
+.pagination > li > a[href]:hover { background: var(--bx-sky-50); border-color: var(--bx-navy); }
+.pagination > .active > a, .pagination > .active > a:hover { background: var(--bx-navy) !important; border-color: var(--bx-navy) !important; color: #fff !important; }
+.pagination > .PagedList-pageCountAndLocation > a { min-width: 0; padding-left: 0; padding-right: 6px; background: transparent; border-color: transparent; color: var(--bx-muted) !important; }
+
+/* ===== 11. Footer ===== */
+footer .master-footer { padding: 0; background: var(--bx-navy); border-top: 3px solid var(--bx-red-line); color: #dbe3ee; }
+footer .master-footer > div[style] { background: transparent !important; padding: 28px 20px !important; }   /* the current footer, until it's replaced */
+footer .master-footer a { color: #fff !important; text-decoration: underline !important; text-decoration-color: rgba(255, 255, 255, .5) !important; }
+footer .master-footer a:hover { text-decoration-color: #fff !important; }
+.bx-foot { max-width: var(--bx-width); margin: 0 auto; padding: 0 var(--bx-gutter); }
+.bx-foot-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 36px 0 32px; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.bx-foot h2 { margin: 0 0 6px; padding: 0; border: 0; font-size: 24px; font-weight: 800; color: #fff !important; }
+.bx-foot p { margin: 0; font-size: 17px; color: #dbe3ee; }
+.bx-foot-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+footer .master-footer a.bx-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 22px; border-radius: var(--bx-pill); background: #fff; color: var(--bx-navy) !important; font-weight: 700; text-decoration: none !important; }
+footer .master-footer a.bx-btn:hover { background: var(--bx-sky-100); }
+footer .master-footer a.bx-btn-ghost { background: transparent; color: #fff !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .65); }
+footer .master-footer a.bx-btn-ghost:hover { background: rgba(255, 255, 255, .12); }
+.bx-foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 20px 0 28px; font-size: 15px; }
+.bx-foot-links span { margin-right: auto; color: #aebacb; }
+
+/* ===== 12. Phones and small tablets ===== */
+@media (max-width: 991px) {
+  .bx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An article's "On this page" and a service's request buttons (three or fewer) go above the page's
+     text; the rest of the right-hand column stays below it, in TDX's order. */
+  .row:has(> #divMainContent) { display: flex; flex-direction: column; margin: 0; }
+  .row:has(> #divMainContent) > * { width: 100%; padding-left: 0; padding-right: 0; }
+  .row:has(> #divMainContent) > .col-md-4 { display: contents; }
+  .row:has(> #divMainContent) > .col-md-4 > * { margin-bottom: 12px; }
+  .bx-pin, .bx-requests:not(.bx-requests-many) { order: -1; margin: 0 0 20px !important; }
+  .bx-toc { padding: 16px 20px; background: #fff; border: 1px solid var(--bx-line); border-radius: var(--bx-r); }
+  #divMainContent { margin-bottom: 24px; }
+}
+@media (max-width: 767px) {
+  .navbar.themed.tdbar .navbar-header { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0; }
+  .navbar.themed.tdbar .navbar-header::before, .navbar.themed.tdbar .navbar-header::after { display: none; }
+  .navbar.themed.tdbar .navbar-toggle { float: none; margin: 0; padding: 10px; border: 1px solid var(--bx-line-strong) !important; border-radius: var(--bx-r-sm); background: #fff !important; }
+  .navbar.themed.tdbar .navbar-toggle .icon-bar { background-color: var(--bx-navy) !important; }
+  .navbar.themed.tdbar .navbar-brand { float: none; display: flex; align-items: center; gap: 10px; height: auto; padding: 0; font-weight: 700; font-size: 16px; color: var(--bx-navy) !important; }
+  .navbar.themed.tdbar .navbar-brand img { height: 30px; width: auto; }
+  .bx-site-mobile { padding-left: 10px; border-left: 1px solid var(--bx-line-strong); line-height: 22px; }
+  @media (max-width: 479px) { .bx-site-mobile { display: none; } }   /* no room beside the Get help button */
+  #bu-get-help { margin-left: auto; }
+  .bx-help, #bu-get-help .btn a { padding: 8px 14px; font-size: 14px; }
+  /* the opened phone menu: on the page's side margins, one divider between items */
+  #navContainer > .navbar-collapse { margin: 0 calc(-1 * var(--bx-gutter)) !important; padding: 0 var(--bx-gutter) !important; border-top: 1px solid var(--bx-line) !important; box-shadow: none; }
+  #collapseMe { margin: 0 !important; padding: 2px 0 8px; }
+  #collapseMe > li { margin: 0 !important; }
+  .navbar.themed.tdbar .navbar-nav > li > a { padding: 13px 0; border-top: 1px solid var(--bx-line-soft); font-weight: 700; text-decoration: none; }
+  .navbar.themed.tdbar .navbar-nav > li:first-child > a { border-top: 0; }
+  .navbar.themed.tdbar .navbar-nav > li.active > a { box-shadow: inset 3px 0 0 var(--bx-red-line); padding-left: 12px; }
+  .navbar.themed.tdbar .navbar-nav > li.tdbar-sub-mobile a { padding: 4px 0 12px 28px; border-top: 0; font-size: 15px; font-weight: 600; color: var(--bx-muted) !important; }
+  .bx-pagehead { padding: 16px 0 20px; margin-bottom: 20px; }
+  #Column1 > .desktop-module:has(.bx-hero) { padding-top: 32px; }
+  #Column1 > .desktop-module:has(.bx-chips) { padding-bottom: 32px; }
+  .bx-lede { font-size: 17px; margin-bottom: 18px; }
+  #Column1 > .desktop-module:has(.bx-hero) + .desktop-module .site-search { height: 54px; }
+  .bx-h { margin-top: 32px !important; font-size: 21px !important; }
+  .bx-tiles, .bx-browse, #divCats > .gutter-bottom:has(> .category-box) { grid-template-columns: minmax(0, 1fr); }
+  :is([id$="_divBody"], [id$="_divDescription"], .bx-content) { padding: 22px 18px 22px; font-size: 16px; }
+  :is([id$="_divBody"], [id$="_divDescription"], .bx-content) h2 { font-size: 21px; }
+  :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td:has(img[style*="float" i]) { height: 92px; padding-left: 92px !important; }
+  :where(html:not(.bx-authored)) :is([id$="_divBody"], [id$="_divDescription"], .bx-content) td img[style*="float" i] { width: 64px !important; height: 64px !important; }
+  html.bx-authored :is([id$="_divBody"], [id$="_divDescription"], .bx-content):has(div[style*="background-color" i][style*="border" i]) { padding: 4px 10px 14px; }
+  .bx-foot-help { padding: 28px 0 24px; }
+  .bx-foot-links span { flex-basis: 100%; }
+}
+
+/* ===== 13. Print and preferences ===== */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  .bx-tile, .category-box { transition: none; }
+  .bx-tile:hover, .category-box:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .bx-tile, .bx-row, .category-box, .panel, .bx-chips a { border: 1px solid CanvasText !important; }
+}
+@media print {
+  header, footer, .tdbar-sub, .breadcrumb, .bx-pin, .bx-after, #divSidebar, #divCatsSidebar, #divMainContent ~ .col-md-4,
+  [id$="_divTags"], [id$="_divFeedback2"], .tab-content, .nav-shelf { display: none !important; }
+  body { background: #fff !important; }
+  .bx-pagehead { background: none; box-shadow: none; clip-path: none; padding: 0; margin-bottom: 12pt; }
+  .bx-pagehead::after { display: none; }
+  .row:has(> #divMainContent) { display: block; }
+  #divMainContent { width: 100% !important; float: none !important; }
+  :is([id$="_divBody"], [id$="_divDescription"], .bx-content) { padding: 0; border: 0; box-shadow: none; font-size: 11.5pt; }
+  :is([id$="_divBody"], [id$="_divDescription"], .bx-content) :is(h2, h3) { break-after: avoid; }
+  :is([id$="_divBody"], [id$="_divDescription"], .bx-content) img { max-width: 70%; break-inside: avoid; box-shadow: none; }
+  .accordion-target { display: block !important; height: auto !important; border-top-color: var(--bx-line); }   /* print what's folded away */
+  .accordion-trigger::after { display: none; }
+}
